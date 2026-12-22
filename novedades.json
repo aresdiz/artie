@@ -10,7 +10,12 @@
  ],
  "palabras": [],
  "tablas": [],
- "regalos": [],
+ "regalos": [
+  {
+   "id": "santa",
+   "hasta": "2027-01-06"
+  }
+ ],
  "parada": "bosque_navideno",
  "juegos": {
   "on": [
@@ -18,6 +23,11 @@
    "poli",
    "antena",
    "mezcla",
+   "torre"
+  ],
+  "fichas": 6
+ }
+}
    "torre"
   ],
   "fichas": 4
