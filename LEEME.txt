@@ -1,5 +1,4 @@
 ARTIE EN CASA
-Clave provisional: pincel
 
 PONERLA EN MARCHA (con un ordenador, una sola vez)
 1. Crea una cuenta en github.com. El nombre de usuario saldrá en la dirección: elige uno neutro.
@@ -14,6 +13,10 @@ ENVIAR NOVEDADES
 1. Abre https://TU-USUARIO.github.io/artie/mesa.html
 2. Rellena lo que quieras y pulsa "Copiar las novedades".
 3. En GitHub, abre novedades.json, pulsa el lápiz, borra todo, pega y pulsa "Commit changes".
+4. A los pocos minutos, pulsa "Comprobar lo publicado" en la mesa del profe.
+
+ACTUALIZAR LA APP
+En GitHub: Add file > Upload files, arrastra los archivos nuevos y pulsa "Commit changes". Sustituyen a los anteriores.
 
 CAMBIAR LA CLAVE
 Escríbela en la mesa del profe, en "Palabra clave", y copia las novedades. Hazlo antes de repartir el enlace.

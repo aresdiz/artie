@@ -76,7 +76,7 @@ function crearArtie(svg,op={}){
  svg.innerHTML=`<defs><clipPath id="${u}b"><path data-e="cbp"/></clipPath><clipPath id="${u}e"><path data-e="cep"/></clipPath><clipPath id="${u}m"><path data-e="cmp"/></clipPath></defs>
 <g transform="translate(120 155) scale(.9)" stroke-linecap="round" stroke-linejoin="round"><ellipse data-e="som" cx="425" cy="922" fill="#000"/><g data-e="todo">
 <g data-e="fx0"></g><g data-e="esp"></g><g data-e="rayos" fill="#ffd21a" stroke="#000" stroke-width="7"></g>
-<path data-e="ant" fill="none" stroke="#000" stroke-width="22"/><g data-e="bola"><circle data-e="bolac" r="54" stroke="#000" stroke-width="8"/><ellipse cx="9" cy="-24" rx="19" ry="17" fill="#fff"/></g>
+<path data-e="ant" fill="none" stroke="#000" stroke-width="22"/><g data-e="bola"><circle data-e="bolac" r="54" stroke="#000" stroke-width="8"/><ellipse cx="9" cy="-24" rx="19" ry="17" fill="#fff"/></g><g data-e="cab0"></g>
 <path data-e="b1k" stroke="#000" stroke-width="134" fill="none"/><path data-e="b2k" stroke="#000" stroke-width="130" fill="none"/>
 <path data-e="cu" fill="#69e808" stroke="#000" stroke-width="21"/><g clip-path="url(#${u}b)" data-e="deco">${DECO.map(p=>`<path ${p[1]}/>`).join("")}</g><path data-e="cu2" fill="none" stroke="#000" stroke-width="21"/>
 <g data-e="cue"></g><g data-e="mej"></g>
@@ -112,9 +112,12 @@ function crearArtie(svg,op={}){
  const w=d=>d.replace(/(-?[\d.]+),(-?[\d.]+)/g,(_,x,y)=>{const p=W(+x,+y);return p[0].toFixed(1)+","+p[1].toFixed(1)});
  // marco local alrededor de un punto del cuerpo: la ropa se estira y se inclina con él
  const marco=(x,y,a=90,b=50)=>{const o=W(x,y),l=W(x-a,y),r=W(x+a,y),u=W(x,y-b),v=W(x,y+b);return`matrix(${((r[0]-l[0])/2/a).toFixed(4)} ${((r[1]-l[1])/2/a).toFixed(4)} ${((v[0]-u[0])/2/b).toFixed(4)} ${((v[1]-u[1])/2/b).toFixed(4)} ${o[0].toFixed(1)} ${o[1].toFixed(1)})`};
+ // sombreros que enseñan el interior: por delante va recortado y la cabeza se mete dentro
+ const corte=(r,an)=>{const h=an*r.r,x0=-an/2,y0=-h*(1-(r.sink??.18)),c=r.corte,X=v=>(x0+v*an).toFixed(1),Yy=v=>(y0+v*h).toFixed(1),q=`${X(c[2])},${Yy(c[3])} ${X(c[4])},${Yy(c[5])}`;return`<clipPath id="${u}h"><path d="M${X(0)},${Yy(0)} H${X(1)} V${Yy(1)} H${X(c[4])} V${Yy(c[5])} Q${X(c[2])},${Yy(c[3])} ${X(c[0])},${Yy(c[1])} V${Yy(1)} H${X(0)} Z"/></clipPath><g clip-path="url(#${u}h)">${pieza(r,an,.5,1-(r.sink??.18))}</g><path d="M${X(c[0])},${Yy(c[1])} Q${q}" fill="none" stroke="#000" stroke-width="10"/>`};
+ let pico=null;
  const pieza=(r,an,ax,ay)=>{const h=an*r.r;return`<image href="${r.href}" x="${(-an*ax).toFixed(1)}" y="${(-h*ay).toFixed(1)}" width="${an.toFixed(1)}" height="${h.toFixed(1)}"/>`};
  function viste(){const cab=P.cabeza||ropa.cabeza,es=P.espalda||ropa.espalda,k=JSON.stringify([cab,es,ropa.ojos,ropa.cuello]);if(k===ropaK)return;ropaK=k;extra=0;
-  E.cab.innerHTML=cab?pieza(cab,cab.f*350,.5,1-(cab.sink??.18)):"";if(cab){const top=(1-(cab.sink??.18))*cab.f*350*cab.r;extra=Math.max(0,top-(cab.alto?-40:145))*.95;if(cab.alto)extra=0}
+  const f0=cab?pieza(cab,cab.f*350,.5,1-(cab.sink??.18)):"";E.cab0.innerHTML=cab?.corte?f0:"";E.cab.innerHTML=cab?.corte?corte(cab,cab.f*350):f0;pico=cab?.mu?[.01*cab.f*350,(cab.mu+.03-1+(cab.sink??.18))*cab.f*350*cab.r]:null;if(cab){const top=(1-(cab.sink??.18))*cab.f*350*cab.r;extra=Math.max(0,top-(cab.alto?-40:145))*.95;if(cab.alto)extra=0}
   E.gaf.innerHTML=ropa.ojos?pieza(ropa.ojos,156/ropa.ojos.lr,ropa.ojos.lx,ropa.ojos.ly):"";
   E.cue.innerHTML=ropa.cuello?pieza(ropa.cuello,ropa.cuello.f*470,ropa.cuello.ax,ropa.cuello.ay):"";
   E.esp.innerHTML=es?pieza(es,es.f*560,es.ax,es.ay):""}
@@ -136,14 +139,14 @@ function crearArtie(svg,op={}){
  function dibuja(){viste();const Yt=Y+S.yo;A("todo",{transform:`translate(0 ${Yt.toFixed(1)})`});const al=Math.max(.35,1+Yt/900);A("som",{rx:330*al/Math.sqrt(S.sy),ry:26*al,opacity:.22*al});
   const c=w(BODY);for(const i of["cu","cu2","cbp"])E[i].setAttribute("d",c);DECO.forEach((p,i)=>D[i].setAttribute("d",w(p[0])));
   // antena
-  const[ax,ay]=W(418,284),X=ball.x,B=ball.y-Yt,dx=X-ax-95;let an,ver=1;
+  let[ax,ay]=W(418,284);if(pico){const m=marco(420,322).slice(7,-1).split(" ").map(Number);ax=m[0]*pico[0]+m[2]*pico[1]+m[4];ay=m[1]*pico[0]+m[3]*pico[1]+m[5]}const X=ball.x,B=ball.y-Yt,dx=X-ax-95;let an,ver=1;
   if(P.ant==="zig"){const n=5;an=`M${ax},${ay}`;for(let i=1;i<=n;i++){const q=i/n;an+=` L${ax+(X-ax)*q+(i<n?(i%2?-26:26):0)},${ay+(B-ay)*q}`}}
   else if(P.ant==="espiral"){ver=0;an=`M${ax},${ay} c-24,-110 26,-190 100,-180 c80,12 76,122 6,122 c-52,0 -58,-72 -10,-74 c26,0 30,30 12,36`}
   else if(P.ant==="duda"){ver=0;an=`M${ax},${ay-24} v1 M${ax+6},${ay-74} c2,-60 78,-62 78,-126 c0,-70 -112,-76 -118,-4`}
   else an=`M${ax},${ay} C${ax+S.lean*60},${ay-95} ${ax+(X-ax)*.35},${Math.min(ay-60,B+(ay-B)*.25-(Math.abs(S.ax)>140?60:0))} ${X},${B}`;
   E.ant.setAttribute("d",an);A("ant",{"stroke-width":P.ant==="duda"?30:22});A("bola",{transform:`translate(${X.toFixed(1)} ${B.toFixed(1)})`,opacity:ver});E.bolac.setAttribute("fill",color||"#000");
   // ropa
-  if(E.cab.firstChild)A("cab",{transform:marco(420,322)});if(E.gaf.firstChild)A("gaf",{transform:marco(428,506+S.fy)});if(E.cue.firstChild)A("cue",{transform:marco(425,768)});if(E.esp.firstChild)A("esp",{transform:marco(423,566)});
+  if(E.cab.firstChild){const m=marco(420,322);A("cab",{transform:m});A("cab0",{transform:m})}if(E.gaf.firstChild)A("gaf",{transform:marco(428,506+S.fy)});if(E.cue.firstChild)A("cue",{transform:marco(425,768)});if(E.esp.firstChild)A("esp",{transform:marco(423,566)});
   const go=Math.max(0,S.gorro);E.gorro.innerHTML=go<.05?"":`<g opacity="${Math.min(1,go*1.5)}" stroke="#000"><path d="${w("M262,352 C300,252 400,205 505,250 C610,300 668,410 676,520 C640,505 600,440 560,380 C480,330 360,330 262,352 Z")}" fill="#1f7ae0" stroke-width="16"/>${[[400,270,26],[500,300,22],[590,382,20]].map(([a,b,r])=>{const q=W(a,b);return`<path d="${star5(q[0],q[1],r)}" fill="#fff" stroke="none"/>`}).join("")}<path d="${w("M262,352 C360,322 490,326 578,392")}" fill="none" stroke-width="58"/><path d="${w("M262,352 C360,322 490,326 578,392")}" fill="none" stroke="#fff" stroke-width="36"/><circle cx="${W(676,535)[0]}" cy="${W(676,535)[1]}" r="42" fill="#fff" stroke-width="15"/></g>`;
   // brazos
   const brazo=(k,sx,sy2,hx,hy,g,cur)=>{g=Math.max(0,Math.min(1,g));const m=W(hx,hy),a=W(hx+(sx-hx)*(1-g),hy+(sy2-hy)*(1-g)),d=`M${a} Q${(a[0]+m[0])/2+cur*(1-g)},${(a[1]+m[1])/2+25*(1-g)} ${m}`;E["b"+k].setAttribute("d",d);E["b"+k+"k"].setAttribute("d",d);return[m,g]};
